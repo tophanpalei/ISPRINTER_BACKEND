@@ -1,0 +1,23 @@
+### Get all teams
+GET http://localhost:4004/odata/v4/capacity-planning/Teams
+Accept: application/json
+
+
+### Get one team
+GET http://localhost:4004/odata/v4/capacity-planning/Teams('DTAPPSFIN2')
+Accept: application/json
+
+
+### Get team users
+GET http://localhost:4004/odata/v4/capacity-planning/TeamUsers
+Accept: application/json
+
+
+### Get users of DTAPPSFIN2
+GET http://localhost:4004/odata/v4/capacity-planning/TeamUsers?$filter=team_name eq 'DTAPPSFIN2'
+Accept: application/json
+
+
+### Get productive users
+GET http://localhost:4004/odata/v4/capacity-planning/TeamUsers?$filter=team_name eq 'DTAPPSFIN2' and isProductive eq true
+Accept: application/json

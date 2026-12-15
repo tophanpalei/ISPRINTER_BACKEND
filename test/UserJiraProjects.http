@@ -1,0 +1,28 @@
+@baseUrl = http://localhost:4004/odata/v4/capacity-planning
+
+### =====================================================
+### UserJiraProjects - Get All
+### =====================================================
+
+GET {{baseUrl}}/UserJiraProjects
+
+
+### =====================================================
+### UserJiraProjects - Get By User ID
+### =====================================================
+
+GET {{baseUrl}}/UserJiraProjects?$filter=userId eq 'C5375739'
+
+
+### =====================================================
+### UserJiraProjects - Select Fields
+### =====================================================
+
+GET {{baseUrl}}/UserJiraProjects?$select=userId,teamName
+
+
+### =====================================================
+### UserJiraProjects - Count
+### =====================================================
+
+GET {{baseUrl}}/UserJiraProjects/$count

@@ -1,0 +1,5 @@
+ID,userId,name,email,reservedCapacity,role,isProductive
+C1000001-0001-0001-0001-000000000001,C5381716,Clinton,clinton.m@sap.com,0,User,true
+C1000001-0001-0001-0001-000000000002,I311077,Prabir,prabir@sap.com,0,User,true
+C1000001-0001-0001-0001-000000000003,C5375739,Tophan,tophan.palei@sap.com,0,User,true
+C1000001-0001-0001-0001-000000000004,I305069,Dipali,dipali@sap.com,0,User,false

@@ -1,0 +1,8 @@
+### Fetch Epic Data
+POST http://localhost:4004/odata/v4/capacity-planning/fetchEpicData
+Content-Type: application/json
+Accept: application/json
+
+{
+    "teamName": "DTAPPSFIN2"
+}

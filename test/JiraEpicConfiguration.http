@@ -1,0 +1,6 @@
+@baseUrl = http://localhost:4004
+@service = /odata/v4/capacity-planning
+
+### Get Jira Epic Configuration by team
+GET {{baseUrl}}{{service}}/JiraEpicConfiguration?$filter=teamName eq 'DTAPPSFIN2'
+Accept: application/json

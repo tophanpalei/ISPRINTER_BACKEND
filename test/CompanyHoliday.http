@@ -1,0 +1,28 @@
+### Get all CompanyHoliday
+GET http://localhost:4004/odata/v4/capacity-planning/CompanyHoliday
+Accept: application/json
+
+
+### Get CompanyHoliday for sprint 2026_38
+GET http://localhost:4004/odata/v4/capacity-planning/SprintDetails('2026_38')?$expand=companyHolidays
+Accept: application/json
+
+
+### Get CompanyHoliday by type
+GET http://localhost:4004/odata/v4/capacity-planning/CompanyHoliday?$filter=type eq 'Public Holiday'
+Accept: application/json
+
+
+### Get CompanyHoliday for Odisha
+GET http://localhost:4004/odata/v4/capacity-planning/CompanyHoliday?$filter=location eq 'Odisha'
+Accept: application/json
+
+
+### Get CompanyHoliday within sprint 2026_38
+GET http://localhost:4004/odata/v4/capacity-planning/CompanyHoliday?$filter=sprint eq '2026_38' and startDate ge 2026-09-14 and endDate le 2026-09-28
+Accept: application/json
+
+
+### Get only required fields
+GET http://localhost:4004/odata/v4/capacity-planning/CompanyHoliday?$select=holidayId,holiday,startDate,endDate,location,type,sprint
+Accept: application/json

@@ -1,0 +1,7 @@
+### Get Jira Project Components
+GET http://localhost:4004/odata/v4/capacity-planning/fetchTopicData(teamName='DTAPPSFIN2')
+Accept: application/json
+
+### Metadata
+GET http://localhost:4004/odata/v4/capacity-planning/$metadata
+Accept: application/xml

@@ -1,0 +1,14 @@
+ID,jirakey,summary,priority,skills,status,isupdated,jiralabel,scrumTeam,version,epicName,epicId,component,remark
+41111111-1111-1111-1111-111111111111,JIRA-9001,Implement authentication flow,High,ABAP;UI5,Open,false,authentication,DTAPPSFIN2,1.0,GLAR,EPIC-0901,Backend,Authentication implementation
+41111111-1111-1111-1111-111111111112,JIRA-9002,Create API integration,Medium,OData;CAP,In Progress,false,api,DTAPPSFIN2,1.0,GLAR,EPIC-0901,Backend,API integration work
+42222222-2222-2222-2222-222222222221,JIRA-9011,Fix UI validation issue,High,UI5;JavaScript,Open,false,bug,DTAPPSFIN2,1.1,MD COPY,EPIC-0902,Frontend,Validation issue
+42222222-2222-2222-2222-222222222222,JIRA-9012,Improve error handling,Medium,JavaScript;CAP,Done,true,enhancement,DTAPPSFIN2,1.1,MD COPY,EPIC-0902,Backend,Error handling completed
+43333333-3333-3333-3333-333333333331,JIRA-9021,Update sprint calculation,High,ABAP;CDS,In Progress,false,sprint,DTAPPSFIN2,1.2,GXP,EPIC-0903,Backend,Sprint calculation update
+43333333-3333-3333-3333-333333333332,JIRA-9022,Add holiday validation,Low,CAP;NodeJS,Open,false,holiday,DTAPPSFIN2,1.2,GXP,EPIC-0903,Backend,Holiday validation
+51111111-1111-1111-1111-111111111111,JIRA-10001,Implement sprint dashboard,High,UI5;JavaScript,In Progress,false,dashboard,DTAPPSFIN2,2.0,GLAR,EPIC-1001,Frontend,Sprint dashboard development
+51111111-1111-1111-1111-111111111112,JIRA-10002,Add sprint filtering,Medium,UI5;OData,Open,false,filter,DTAPPSFIN2,2.0,GLAR,EPIC-1001,Frontend,Filtering functionality
+52222222-2222-2222-2222-222222222221,JIRA-10011,Integrate Jira API,High,CAP;NodeJS,In Progress,false,jira-api,DTAPPSFIN2,2.1,MD COPY,EPIC-1002,Backend,Jira API integration
+52222222-2222-2222-2222-222222222222,JIRA-10012,Handle Jira synchronization,Medium,CAP;OData,Open,false,sync,DTAPPSFIN2,2.1,MD COPY,EPIC-1002,Backend,Jira synchronization
+53333333-3333-3333-3333-333333333331,JIRA-10021,Implement capacity calculation,High,ABAP;CDS,Open,false,capacity,DTAPPSFIN2,2.2,GXP,EPIC-1003,Backend,Capacity calculation
+53333333-3333-3333-3333-333333333332,JIRA-10022,Add employee leave handling,Medium,UI5;CAP,In Progress,false,leave,DTAPPSFIN2,2.2,GXP,EPIC-1003,Frontend,Employee leave handling
+

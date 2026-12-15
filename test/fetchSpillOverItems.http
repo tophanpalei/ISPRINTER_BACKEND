@@ -1,0 +1,6 @@
+@baseUrl = http://localhost:4004
+@service = /odata/v4/capacity-planning
+
+### Fetch spill-over Jira items for DTAPPSFIN2
+GET {{baseUrl}}{{service}}/fetchSpillOverItems(teamName='DTAPPSFIN2')
+Accept: application/json

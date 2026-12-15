@@ -1,0 +1,3 @@
+### Get all SprintDetails
+GET http://localhost:4004/odata/v4/capacity-planning/SprintDetailsUIH2
+Accept: application/json

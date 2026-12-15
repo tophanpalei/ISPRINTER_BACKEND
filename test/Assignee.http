@@ -1,0 +1,16 @@
+
+
+@baseUrl = http://localhost:4004/odata/v4/capacity-planning
+
+### Get TOP 1 Assignee
+# @name getAssignee
+GET {{baseUrl}}/Assignee?$top=1
+Accept: application/json
+
+### Delete TOP 1 Assignee
+DELETE {{baseUrl}}/Assignee({{getAssignee.response.body.$.value[0].ID}})
+Accept: application/json
+
+### Get all Assignee
+GET http://localhost:4004/odata/v4/capacity-planning/Assignee
+Accept: application/json

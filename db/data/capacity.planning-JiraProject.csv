@@ -1,0 +1,3 @@
+ID,jiraProject,scrumMaster,productOwner,manager,isPlanninginHours
+C1000000-0000-0000-0000-000000000001,DTAPPSFIN2,Clinton,Prabir,Manager1,true
+C1000000-0000-0000-0000-000000000002,DTAPPSFIN3,Rahul,Sneha,Manager2,false

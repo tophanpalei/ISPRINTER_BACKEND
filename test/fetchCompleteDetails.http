@@ -1,0 +1,9 @@
+### Fetch Complete Sprint Details
+POST http://localhost:4004/odata/v4/capacity-planning/fetchCompleteDetails
+Content-Type: application/json
+Accept: application/json
+
+{
+    "sprint": "390201",
+    "teamName": "DTAPPSFIN2"
+}

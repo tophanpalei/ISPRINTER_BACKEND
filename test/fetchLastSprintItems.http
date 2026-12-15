@@ -1,0 +1,8 @@
+### Fetch Active Sprint
+POST http://localhost:4004/odata/v4/capacity-planning/fetchLastSprintItems
+Content-Type: application/json
+Accept: application/json
+
+{
+    "teamName": "DTAPPSFIN2"
+}

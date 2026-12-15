@@ -1,0 +1,37 @@
+### Get all TeamUsers
+GET http://localhost:4004/odata/v4/capacity-planning/TeamUsers
+Accept: application/json
+
+### Get users by userId
+GET http://localhost:4004/odata/v4/capacity-planning/TeamUsers?$filter=userId eq 'C5375739'
+Accept: application/json
+
+
+### Get all users belonging to DTAPPSFIN2
+GET http://localhost:4004/odata/v4/capacity-planning/TeamUsers?$filter=team_name eq 'DTAPPSFIN2'
+Accept: application/json
+
+
+### Get productive users of DTAPPSFIN2
+GET http://localhost:4004/odata/v4/capacity-planning/TeamUsers?$filter=team_name eq 'DTAPPSFIN2' and isProductive eq true
+Accept: application/json
+
+
+### Get non-productive users of DTAPPSFIN2
+GET http://localhost:4004/odata/v4/capacity-planning/TeamUsers?$filter=team_name eq 'DTAPPSFIN2' and isProductive eq false
+
+
+### Get selected fields
+GET http://localhost:4004/odata/v4/capacity-planning/TeamUsers?$select=userId,name,email,role,isProductive
+Accept: application/json
+
+
+### Get productive users with selected fields
+GET http://localhost:4004/odata/v4/capacity-planning/TeamUsers?$filter=isProductive eq true&$select=userId,name,email,role,isProductive
+Accept: application/json
+
+
+### Expand Team association
+# Replace <UUID> with an actual ID
+GET http://localhost:4004/odata/v4/capacity-planning/TeamUsers(<UUID>)?$expand=team
+Accept: application/json

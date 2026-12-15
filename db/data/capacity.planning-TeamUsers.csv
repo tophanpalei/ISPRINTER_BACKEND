@@ -1,0 +1,5 @@
+userId,name,email,role,isProductive,team_name
+C5381716,Clinton,clinton.m@sap.com,User,true,DTAPPSFIN2
+I311077,Prabir,prabir@sap.com,User,true,DTAPPSFIN2
+C5375739,Tophan,tophan.palei@sap.com,User,true,DTAPPSFIN2
+I305069,Dipali,dipali@sap.com,User,false,DTAPPSFIN2

@@ -1,0 +1,18 @@
+### Get all OriginalEstimate
+GET http://localhost:4004/odata/v4/capacity-planning/OriginalEstimate
+Accept: application/json
+
+### Delete OriginalEstimate records
+DELETE http://localhost:4004/odata/v4/capacity-planning/OriginalEstimate(42077503-e811-4c93-abce-9cfcffe8a00d)
+Accept: application/json
+
+@baseUrl = http://localhost:4004/odata/v4/capacity-planning
+
+### Get TOP 1 OriginalEstimate
+# @name getEstimate
+GET {{baseUrl}}/OriginalEstimate?$top=1
+Accept: application/json
+
+### Delete TOP 1 OriginalEstimate
+DELETE {{baseUrl}}/OriginalEstimate({{getEstimate.response.body.$.value[0].ID}})
+Accept: application/json

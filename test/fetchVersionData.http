@@ -1,0 +1,7 @@
+### Fetch version data for DTAPPSFIN2
+POST http://localhost:4004/odata/v4/capacity-planning/fetchVersionData
+Content-Type: application/json
+
+{
+    "teamName": "DTAPPSFIN2"
+}

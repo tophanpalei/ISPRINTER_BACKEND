@@ -1,0 +1,8 @@
+### Get default Jira Epic for a team
+GET http://localhost:4004/odata/v4/capacity-planning/JiraEpic?$filter=teamName%20eq%20'DTAPPSFIN2'
+Accept: application/json
+
+
+### Get default Jira Epic with Jira Items
+GET http://localhost:4004/odata/v4/capacity-planning/JiraEpic?$filter=teamName%20eq%20'DTAPPSFIN2'&$expand=jiraItems
+Accept: application/json

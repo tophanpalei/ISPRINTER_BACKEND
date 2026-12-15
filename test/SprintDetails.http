@@ -1,0 +1,23 @@
+### Get all SprintDetails
+GET http://localhost:4004/odata/v4/capacity-planning/SprintDetails
+Accept: application/json
+
+
+### Get SprintDetails for team DTAPPSFIN2
+GET http://localhost:4004/odata/v4/capacity-planning/SprintDetails?$filter=teamName eq 'DTAPPSFIN2'
+Accept: application/json
+
+
+### Get active SprintDetails
+GET http://localhost:4004/odata/v4/capacity-planning/SprintDetails?$filter=isRunning eq true
+Accept: application/json
+
+
+### Get sprint 2026_38
+GET http://localhost:4004/odata/v4/capacity-planning/SprintDetails?$filter=sprint eq '2026_38'
+Accept: application/json
+
+
+### Get only required fields
+GET http://localhost:4004/odata/v4/capacity-planning/SprintDetails?$select=sprint,startDate,endDate,workingDays,teamName,planningInHrs
+Accept: application/json
