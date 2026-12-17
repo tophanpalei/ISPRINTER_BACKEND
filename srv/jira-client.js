@@ -1,7 +1,7 @@
 const JIRA_BASE_URL = 'https://jira.tools.sap/';
 
 const JIRA_COOKIE =
-    'seraph.rememberme.cookie=12301369%3Acc8ea0bd4456b8daabccdab4eca4d62231278bc8; JSESSIONID=AEEC06A986DBDB6B3B54CABEBE598905; atlassian.xsrf.token=BL21-PM8G-VRX3-HE7F_85abf34c2a39df4f7580602a74ebc9fca3447d7e_lin; GCILB="0bd338f467936019"; dtCookie=v_4_srv_14_sn_A428069EA8584282A87577ABC0266D7F_perc_100000_ol_0_mul_1_app-3Aea7c4b59f27d43eb_1; rxVisitor=1789892320908QPRLT9H28PV1SQPO9PRSF0MQJ5I1UADA; dtSa=-; rxvt=1789894122349|1789892320909; dtPC=14$92320905_451h-vNVITUFNRAOAPMMCPPRGBQRRRTAHAQESM-0e0';
+    'dtCookie=v_4_srv_15_sn_769387DA530EFEA9C46349A06AD2289D_perc_100000_ol_0_mul_1_app-3Aea7c4b59f27d43eb_1; GCILB="8853c4bbd4b75dd4"; rxVisitor=17974014729129LGMT35JV5N0DFEIFOD69DCHCRC64550; dtSa=-; seraph.rememberme.cookie=13022303%3A31aa0da69e348500f7349a89abdd277750dc70e9; rxvt=1797403293132|1797401472914; dtPC=15$401491124_673h-vUAJCVKAMLQFJFMWNPMKMFBCIUUKLVVTU-0e0; atlassian.xsrf.token=BL21-PM8G-VRX3-HE7F_07b897b8f77d1ad296700f6dd12dd6ef8760f342_lin; JSESSIONID=F65804FDC8909E1D27DE5426C69201E9';
 
 export async function getJiraData(url) {
 
@@ -25,4 +25,30 @@ export async function getJiraData(url) {
     }
 
     return JSON.parse(responseText);
+}
+
+export async function postJiraData(url, body) {
+
+    const response = await fetch(
+        `${JIRA_BASE_URL}${url}`,
+        {
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json',
+                'Cookie': JIRA_COOKIE
+            },
+            body: JSON.stringify(body)
+        }
+    );
+
+    const responseText = await response.text();
+
+    if (!response.ok) {
+        throw new Error(
+            `Jira POST failed: ${response.status} - ${responseText}`
+        );
+    }
+
+    return responseText ? JSON.parse(responseText) : {};
 }

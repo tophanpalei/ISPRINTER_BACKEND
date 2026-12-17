@@ -1,5 +1,13 @@
 namespace capacity.planning;
 
+entity UserPreferences {
+    key userId             : String(100);
+        isEmailEnabled     : String(5) default 'Yes';
+        isCommentEnabled   : String(5) default 'No';
+        isPredictedEffort  : String(5) default 'No';
+        isSubTaskLavelView : String(5) default 'No';
+}
+
 entity UserJiraProjects {
     key userId   : String(20);
         teamName : String(100);
