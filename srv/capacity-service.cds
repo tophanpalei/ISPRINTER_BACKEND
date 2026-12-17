@@ -20,6 +20,10 @@ service CapacityPlanningService {
     entity UserD                 as projection on db.UserD;
     entity JiraProject           as projection on db.JiraProject;
     entity JiraEpicConfiguration as projection on db.JiraEpicConfiguration;
+    entity JiraSyncLogs          as projection on db.JiraSyncLogs;
+    entity SprintStatus          as projection on db.SprintStatus;
+    entity UserPreferences        as projection on db.UserPreferences;
+    entity SpillOverJiraItems    as projection on db.SpillOverJiraItems;
 
     // Fetch Team Details
 
@@ -37,6 +41,15 @@ service CapacityPlanningService {
     function fetchTopicData(teamName: String)                                returns many Component;
     function fetchSpillOverItems(teamName: String)                           returns array of JiraItem;
     action   updateSprintDetails(data: SprintDetailsUIUpdate)                returns SprintDetailsUI;
+
+    // Jira sync actions
+    action   syncWithJira(teamName: String, sprintData: LargeString)                   returns LargeString;
+    action   jiraSyncOne(teamName: String, item: LargeString)                          returns LargeString;
+    action   checkBulkClosureProgress(sprintName: String, teamName: String)            returns String;
+    action   closeMassItems(sprintName: String, teamName: String)                       returns String;
+    action   sendNotificationMail(teamName: String, mailDetails: LargeString)          returns String;
+    action   fetchReleaseViewData(teamName: String, fixVersion: String)                returns LargeString;
+    action   fetchJiraItemByKey(key: String)                                           returns JiraItemKeyResponse;
 
     type UserDResponse {
         userId           : String(100);
@@ -227,6 +240,10 @@ service CapacityPlanningService {
         ID          : UUID;
         name        : String;
         description : String;
+    }
+
+    type JiraItemKeyResponse {
+        Json : String;
     }
 
 }

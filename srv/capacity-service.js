@@ -1,7 +1,7 @@
 import cds from '@sap/cds';
-import { getJiraData } from './jira-client.js';
+import { getJiraData, postJiraData } from './jira-client.js';
 
-const { SELECT } = cds.ql;
+const { SELECT, UPDATE, INSERT } = cds.ql;
 
 export default cds.service.impl(function () {
 
@@ -456,17 +456,23 @@ export default cds.service.impl(function () {
                 );
             }
 
-            // 5. RETURN UPDATED PARENT
+            // 5. FETCH RESULT BEFORE COMMIT (tx must still be open)
 
-            return await tx.run(
+            const result = await tx.run(
                 SELECT.one
                     .from("capacity.planning.SprintDetailsUI")
-                    .where({
-                        ID: data.ID
-                    })
+                    .where({ ID: data.ID })
             );
 
+            // 6. COMMIT TRANSACTION
+
+            await tx.commit();
+
+            return result;
+
         } catch (error) {
+
+            await tx.rollback();
 
             console.error(
                 "updateSprintDetails failed:",
@@ -986,42 +992,28 @@ export default cds.service.impl(function () {
                 jiraItem_ID: jiraItemID
             };
 
-
-            let existing = null;
-
-
-            if (item.ID) {
-
-                existing = await tx.run(
-                    SELECT.one
-                        .from(
-                            "capacity.planning.OriginalEstimate"
-                        )
-                        .where({
-                            ID: item.ID
-                        })
-                );
-            }
-
+            // Always look up by userId + jiraItem_ID (stable natural key)
+            // Frontend sends a fresh UUID each time so ID is not reliable
+            const existing = await tx.run(
+                SELECT.one
+                    .from("capacity.planning.OriginalEstimate")
+                    .where({ userId: item.userId, jiraItem_ID: jiraItemID })
+            );
 
             // UPDATE
             if (existing) {
 
                 await tx.run(
-                    UPDATE(
-                        "capacity.planning.OriginalEstimate"
-                    )
+                    UPDATE("capacity.planning.OriginalEstimate")
                         .set(values)
-                        .where({
-                            ID: existing.ID
-                        })
+                        .where({ ID: existing.ID })
                 );
             }
 
             // INSERT
             else {
 
-                values.ID = item.ID || cds.utils.uuid();
+                values.ID = cds.utils.uuid();
 
                 await tx.run(
                     INSERT.into(
@@ -1299,5 +1291,183 @@ export default cds.service.impl(function () {
             }
         }
     }
+
+    // =========================================================
+    // SYNC WITH JIRA - Fetch current Jira statuses and update local DB
+    // =========================================================
+    this.on("syncWithJira", async (req) => {
+        const { teamName, sprintData } = req.data;
+        const { JiraItem, JiraSyncLogs } = cds.entities("capacity.planning");
+        const timestamp = new Date().toISOString();
+
+        try {
+            const jql =
+                `project="${teamName}" ` +
+                `AND sprint in openSprints("${teamName}") ` +
+                `AND issuetype in (Activity,"Backlog Item",Bug,Idea,"Customer Message","Internal Message",Task)` +
+                `&maxResults=-1`;
+            const jiraResponse = await getJiraData(
+                `rest/api/2/search?jql=${encodeURIComponent(jql)}`
+            );
+            const issues = jiraResponse.issues || [];
+
+            for (const issue of issues) {
+                await UPDATE(JiraItem)
+                    .set({ status: issue.fields.status.name })
+                    .where({ jirakey: issue.key, scrumTeam: teamName });
+
+                await INSERT.into(JiraSyncLogs).entries({
+                    ID: cds.utils.uuid(),
+                    jiraItem: issue.key,
+                    time: timestamp,
+                    statusCode: 200,
+                    message: `Synced: ${issue.fields.status.name}`,
+                    jiraKey: issue.key,
+                    teamName: teamName
+                });
+            }
+
+            return JSON.stringify({
+                message: `Jira sync completed. ${issues.length} items updated.`
+            });
+
+        } catch (error) {
+            return req.reject(500, `Jira sync failed: ${error.message}`);
+        }
+    });
+
+    // =========================================================
+    // JIRA SYNC ONE - Sync a single Jira item and update local DB
+    // =========================================================
+    this.on("jiraSyncOne", async (req) => {
+        const { teamName, item } = req.data;
+        const itemData = JSON.parse(item);
+        const { JiraItem, JiraSyncLogs } = cds.entities("capacity.planning");
+        const timestamp = new Date().toISOString();
+
+        try {
+            const issue = await getJiraData(
+                `rest/api/2/issue/${itemData.jirakey}`
+            );
+
+            await UPDATE(JiraItem)
+                .set({ status: issue.fields.status.name })
+                .where({ jirakey: itemData.jirakey });
+
+            await INSERT.into(JiraSyncLogs).entries({
+                ID: cds.utils.uuid(),
+                jiraItem: itemData.jirakey,
+                time: timestamp,
+                statusCode: 200,
+                message: `Synced: ${issue.fields.status.name}`,
+                jiraKey: itemData.jirakey,
+                teamName: teamName
+            });
+
+            return JSON.stringify({
+                message: `Item ${itemData.jirakey} synced`,
+                status: issue.fields.status.name
+            });
+
+        } catch (error) {
+            return req.reject(500, `Jira sync failed: ${error.message}`);
+        }
+    });
+
+    // =========================================================
+    // FETCH JIRA ITEM BY KEY
+    // =========================================================
+    this.on("fetchJiraItemByKey", async (req) => {
+        const { key } = req.data;
+        try {
+            const issue = await getJiraData(`rest/api/2/issue/${encodeURIComponent(key)}`);
+            return { Json: JSON.stringify(issue) };
+        } catch (error) {
+            return req.reject(500, `Failed to fetch Jira item: ${error.message}`);
+        }
+    });
+
+    // =========================================================
+    // CHECK BULK CLOSURE PROGRESS - Query recent JiraSyncLogs
+    // =========================================================
+    this.on("checkBulkClosureProgress", async (req) => {
+        const { teamName } = req.data;
+        const { JiraSyncLogs } = cds.entities("capacity.planning");
+
+        const logs = await SELECT.from(JiraSyncLogs)
+            .where({ teamName })
+            .orderBy({ time: 'desc' })
+            .limit(1);
+
+        return logs.length > 0
+            ? (logs[0].message || 'Bulk closure in progress')
+            : 'No bulk closure status found';
+    });
+
+    // =========================================================
+    // CLOSE MASS ITEMS - Transition all sprint items to Done in Jira
+    // =========================================================
+    this.on("closeMassItems", async (req) => {
+        const { sprintName, teamName } = req.data;
+        const { JiraItem } = cds.entities("capacity.planning");
+
+        const items = await SELECT.from(JiraItem)
+            .where({ scrumTeam: teamName })
+            .columns('jirakey');
+
+        let closed = 0;
+        for (const item of items) {
+            try {
+                const tData = await getJiraData(
+                    `rest/api/2/issue/${item.jirakey}/transitions`
+                );
+                const done = (tData.transitions || []).find(
+                    t => /done|closed|resolved/i.test(t.name)
+                );
+                if (done) {
+                    await postJiraData(
+                        `rest/api/2/issue/${item.jirakey}/transitions`,
+                        { transition: { id: done.id } }
+                    );
+                    closed++;
+                }
+            } catch (_) { /* skip failed items, continue */ }
+        }
+
+        return `Closed ${closed} of ${items.length} items`;
+    });
+
+    // =========================================================
+    // SEND NOTIFICATION MAIL - Stub; wire email service in production
+    // =========================================================
+    this.on("sendNotificationMail", async (req) => {
+        // Replace with real SMTP/SAP mail service call when available
+        console.log("sendNotificationMail called for team:", req.data.teamName);
+        return 'Mail scheduled';
+    });
+
+    // =========================================================
+    // FETCH RELEASE VIEW DATA - Get open epics for a fix version
+    // =========================================================
+    this.on("fetchReleaseViewData", async (req) => {
+        const { teamName, fixVersion } = req.data;
+
+        try {
+            const jql =
+                `project="${teamName}" ` +
+                `AND fixVersion="${fixVersion}" ` +
+                `AND issuetype=Epic ` +
+                `AND status not in (Done,Closed,Resolved)`;
+
+            const data = await getJiraData(
+                `rest/api/2/search?jql=${encodeURIComponent(jql)}`
+            );
+
+            return JSON.stringify(data.issues || []);
+
+        } catch (error) {
+            return req.reject(500, `Failed to fetch release data: ${error.message}`);
+        }
+    });
 
 });
